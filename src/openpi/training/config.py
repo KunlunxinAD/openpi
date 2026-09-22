@@ -5,6 +5,7 @@ from collections.abc import Sequence
 import dataclasses
 import difflib
 import logging
+import os
 import pathlib
 from typing import Any, Literal, Protocol, TypeAlias
 
@@ -502,8 +503,9 @@ class TrainConfig:
 
     # Base directory for config assets (e.g., norm stats).
     assets_base_dir: str = "./assets"
-    # Base directory for checkpoints.
-    checkpoint_base_dir: str = "./checkpoints"
+    # Base directory for checkpoints. Kunlita binds the training-output root
+    # to KUNLITA_OUTPUT_ROOT; the original relative default is the fallback.
+    checkpoint_base_dir: str = os.getenv("KUNLITA_OUTPUT_ROOT", "./checkpoints")
 
     # Random seed that will be used by random generators during training.
     seed: int = 42
@@ -774,7 +776,13 @@ _CONFIGS = [
         optimizer=_optimizer.AdamW(clip_gradient_norm=1.0),
         ema_decay=0.999,
         weight_loader=weight_loaders.CheckpointWeightLoader("gs://openpi-assets/checkpoints/pi05_base/params"),
-        pytorch_weight_path="/workspace/models/openpi_data/openpi-assets/checkpoints/pi05_base_pytorch",
+        # Kunlita asset binding: KUNLITA_MODEL_PATH is the converted PyTorch
+        # weights; the adaptation-doc path stays the fallback so the original
+        # commands still reproduce the original layout.
+        pytorch_weight_path=os.getenv(
+            "KUNLITA_MODEL_PATH",
+            "/workspace/models/openpi_data/openpi-assets/checkpoints/pi05_base_pytorch",
+        ),
         num_train_steps=30_000,
     ),
     TrainConfig(
@@ -797,7 +805,13 @@ _CONFIGS = [
         save_interval=1,
         keep_period=None,
         ema_decay=None,
-        pytorch_weight_path="/workspace/models/openpi_data/openpi-assets/checkpoints/pi05_base_pytorch",
+        # Kunlita asset binding: KUNLITA_MODEL_PATH is the converted PyTorch
+        # weights; the adaptation-doc path stays the fallback so the original
+        # commands still reproduce the original layout.
+        pytorch_weight_path=os.getenv(
+            "KUNLITA_MODEL_PATH",
+            "/workspace/models/openpi_data/openpi-assets/checkpoints/pi05_base_pytorch",
+        ),
         pytorch_training_precision="bfloat16",
         overwrite=True,
         exp_name="xpu_2step",
