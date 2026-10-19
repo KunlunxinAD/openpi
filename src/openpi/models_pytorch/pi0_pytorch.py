@@ -139,7 +139,7 @@ class PI0Pytorch(nn.Module):
         self.gradient_checkpointing_enabled = True
         self.gradient_checkpointing_mode = mode
         checkpoint_gemma = mode in {"transformer", "gemma", "full"}
-        checkpoint_vision = mode in {"transformer", "vision", "full"}
+        checkpoint_vision = mode in {"transformer", "vision"}
         self.paligemma_with_expert.paligemma.language_model.gradient_checkpointing = checkpoint_gemma
         self.paligemma_with_expert.paligemma.vision_tower.gradient_checkpointing = checkpoint_vision
         if hasattr(self.paligemma_with_expert.paligemma.vision_tower, "vision_model"):
